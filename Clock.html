@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Exact Size Image Compressor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter,Arial,sans-serif;
+  background:#f4f6f8;
+  color:#111;
+}
+
+.wrapper{
+  max-width:1200px;
+  margin:40px auto;
+  padding:0 20px;
+}
+
+h1{
+  text-align:center;
+  font-size:34px;
+  margin-bottom:10px;
+}
+
+.subtitle{
+  text-align:center;
+  color:#555;
+  margin-bottom:40px;
+}
+
+.card{
+  background:#fff;
+  border-radius:14px;
+  padding:30px;
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+.layout{
+  display:flex;
+  gap:30px;
+  flex-wrap:wrap;
+}
+
+/* LEFT PANEL */
+.left{
+  flex:1;
+  min-width:280px;
+}
+
+.upload-box{
+  border:2px dashed #3b82f6;
+  border-radius:12px;
+  padding:40px 20px;
+  text-align:center;
+  background:#f0f6ff;
+  cursor:pointer;
+}
+
+.upload-box span{
+  color:#2563eb;
+  font-weight:600;
+}
+
+.upload-box small{
+  display:block;
+  margin-top:8px;
+  color:#555;
+}
+
+input[type=file]{
+  display:none;
+}
+
+label{
+  font-weight:600;
+  margin-top:20px;
+  display:block;
+}
+
+.size-row{
+  display:flex;
+  gap:10px;
+  margin-top:8px;
+}
+
+input[type=number],select{
+  padding:12px;
+  font-size:16px;
+  width:100%;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+
+.btn-row{
+  display:flex;
+  gap:12px;
+  margin-top:20px;
+}
+
+button{
+  padding:12px;
+  font-size:16px;
+  border-radius:8px;
+  border:none;
+  cursor:pointer;
+}
+
+button:hover{
+  transform: translateY(-1px);
+  box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+}
+
+button:active{
+  transform: scale(0.97);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+
+.upload-box:hover{
+  background:#e6efff;
+}
+
+.upload-box:active{
+  transform: scale(0.98);
+}
+
+
+.btn-primary{
+  background:#2563eb;
+  color:#fff;
+  flex:1;
+}
+
+.btn-outline{
+  background:#fff;
+  border:1px solid #ccc;
+  flex:1;
+}
+
+/* RIGHT PANEL */
+.right{
+  flex:2;
+  min-width:320px;
+}
+
+.preview{
+  display:flex;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+.box{
+  flex:1;
+  background:#f3f4f6;
+  border-radius:10px;
+  padding:10px;
+}
+
+.box h3{
+  font-size:15px;
+  margin:5px 0;
+}
+
+.box img{
+  width:100%;
+  border-radius:8px;
+}
+
+.size-text{
+  font-size:14px;
+  margin:6px 0;
+  color:#444;
+}
+
+.download{
+  background:#16a34a;
+  color:#fff;
+  width:100%;
+  margin-top:10px;
+}
+
+@media(max-width:900px){
+  .layout{flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+<div class="wrapper">
+  <h1>Exact Size Image Compressor</h1>
+  <p class="subtitle">
+    Compress your images to a specific target file size (KB or MB). We prioritize keeping the original resolution whenever possible.
+  </p>
+
+  <div class="card">
+    <div class="layout">
+
+      <!-- LEFT -->
+      <div class="left">
+        <label class="upload-box">
+          <input type="file" id="file" accept="image/*">
+          <span>Change file</span>
+          <small>PNG, JPG, GIF up to 40MB</small>
+        </label>
+
+        <!-- ✅ WIDTH & HEIGHT (NEW) -->
+       <label>Resize (Optional)</label>
+
+<div class="size-row">
+  <div style="flex:1">
+    <label style="font-size:13px;color:#555;margin:0 0 4px">
+      Width 
+    </label>
+    <input type="number" id="imgWidth" placeholder="Enter width">
+  </div>
+
+  <div style="flex:1">
+    <label style="font-size:13px;color:#555;margin:0 0 4px">
+      Height
+    </label>
+    <input type="number" id="imgHeight" placeholder="Enter height">
+  </div>
+</div>
+
+
+        <label>Target Size</label>
+        <div class="size-row">
+          <input type="number" id="target" placeholder="Enter size">
+          <select id="unit">
+            <option>KB</option>
+            <option>MB</option>
+          </select>
+        </div>
+
+        <div class="btn-row">
+          <button id="actionBtn" class="btn-primary" onclick="compress()">Compress</button>
+          <button class="btn-outline" onclick="resetAll()">Clear</button>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="box">
+  <h3 id="origTitle" style="display:none">Original</h3>
+
+  <img id="origImg" style="display:none">
+
+  <div id="origPlaceholder" class="size-text"
+       style="text-align:center;padding:70px 0;color:#777">
+    Preview will appear here
+  </div>
+
+  <div class="size-text" id="origSize"></div>
+</div>
+
+
+         <div class="box">
+  <h3 id="finalTitle" style="display:none">Compressed</h3>
+
+  <img id="finalImg" style="display:none">
+
+  <div id="finalPlaceholder" class="size-text"
+       style="text-align:center;padding:70px 0;color:#777">
+    Preview will appear here
+  </div>
+
+  <div class="size-text" id="finalSize"></div>
+  <button id="downloadBtn" class="download" disabled>Download</button>
+</div>
+
+
+<script>
+let imgFile,imgObj;
+
+file.onchange = e => {
+  imgFile = e.target.files[0];
+  if (!imgFile) return;
+
+  imgObj = new Image();
+  imgObj.src = URL.createObjectURL(imgFile);
+
+  imgObj.onload = () => {
+    origImg.src = imgObj.src;
+    origSize.textContent = (imgFile.size / 1024).toFixed(2) + " KB";
+
+    // ✅ AUTO FILL WIDTH & HEIGHT
+    imgWidth.value = imgObj.width;
+    imgHeight.value = imgObj.height;
+    origTitle.style.display = "block";
+    origImg.style.display = "block";
+    origPlaceholder.style.display = "none";
+
+  };
+};
+
+
+function resetAll(){
+  file.value="";
+  origImg.src="";
+  finalImg.src="";
+  origSize.textContent="";
+  finalSize.textContent="";
+  downloadBtn.disabled=true;
+}
+
+async function compress(){
+  if(!imgObj)return alert("Upload image first");
+ const unit = document.getElementById("unit").value;
+
+let target = parseInt(document.getElementById("target").value);
+
+// agar user ne kuch nahi dala
+if (!target || target <= 0) {
+  target = (unit === "MB") ? 1 : 100;
+}
+
+  let targetBytes=unit==="MB"?target*1024*1024:target*1024;
+  // 🔹 Button text change (Compress / Increase)
+if (unit === "MB" && targetBytes > imgFile.size) {
+  actionBtn.textContent = "Increase";
+} else {
+  actionBtn.textContent = "Compress";
+}
+
+  const customW=parseInt(imgWidth.value) || imgObj.width;
+  const customH=parseInt(imgHeight.value) || imgObj.height;
+
+  const canvas=document.createElement("canvas");
+  const ctx=canvas.getContext("2d");
+
+  let scale=1;
+  const isIncrease = unit === "MB" && targetBytes > imgFile.size;
+
+  let blob;
+
+  do {
+  canvas.width = customW * scale;
+  canvas.height = customH * scale;
+  ctx.drawImage(imgObj, 0, 0, canvas.width, canvas.height);
+
+  blob = await new Promise(r => canvas.toBlob(r, "image/jpeg", 0.99));
+
+  // 🔹 compress → scale kam
+  // 🔹 increase → scale badhe
+  scale += isIncrease ? 0.05 : -0.05;
+
+} while (
+  isIncrease
+    ? blob.size < targetBytes && scale < 3
+    : blob.size > targetBytes && scale > 0.1
+);
+const url = URL.createObjectURL(blob);
+
+// ✅ FINAL IMAGE SHOW (compress + increase dono ke liye)
+finalImg.src = url;
+finalImg.onload = () => {
+  finalImg.style.display = "block";
+};
+
+finalSize.textContent = (blob.size / 1024).toFixed(2) + " KB";
+
+finalTitle.style.display = "block";
+finalPlaceholder.style.display = "none";
+
+downloadBtn.disabled = false;
+downloadBtn.onclick = () => {
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = unit === "MB" ? "increased.jpg" : "compressed.jpg";
+  a.click();
+};
+
+
+  finalSize.textContent = (blob.size / 1024).toFixed(2) + " KB";
+
+  finalTitle.style.display = "block";
+  finalPlaceholder.style.display = "none";
+
+  downloadBtn.disabled = false;
+  downloadBtn.onclick = () => {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "compressed.jpg";
+    a.click();
+  };
+}
+  // 🔹 Unit change par button text update
+unit.onchange = () => {
+  if (unit.value === "MB") {
+    actionBtn.textContent = "Increase";
+  } else {
+    actionBtn.textContent = "Compress";
+  }
+};
+</script>
+</body>
+</html>
+
